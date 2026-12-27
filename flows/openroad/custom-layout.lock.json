@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "pdk_family": "sky130",
+  "pdk_variant": "sky130A",
+  "open_pdks_commit": "354ca965b3ea7bc881dc849e27f00d1e1d7a2376",
+  "ciel_version": "3.3.0",
+  "primitive_library": "sky130_fd_pr",
+  "model_library": "libs.tech/ngspice/sky130.lib.spice",
+  "model_entrypoint_sha256": "17c208a699228f5acb87bf59c09c22a4c4d3937b6766b4957737d34e8e075f64",
+  "ngspice_version": "44.2",
+  "ngspice_debian_archive_sha256": "4d76721dd91416055b1088cfc58626d4db47b91afda7c73258c0968ba6e4d24e",
+  "corner": "tt",
+  "voltage_v": 1.8,
+  "temperature_c": 25,
+  "notes": "Schematic-level characterization with drawn diffusion geometry, without layout RC extraction. ORFS DRC/LVS deck from toolchain.lock.json."
+}

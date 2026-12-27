@@ -61,7 +61,11 @@ resolved design and input fingerprints before running each stage. The original
 - [Flow stages](docs/flow.md) — design stages and checkpoints
 - [Inspecting reports](docs/reports.md) — metrics, timing paths, layout and validation
 - [GCD reference baseline](docs/baseline-gcd.md) — measured results
+- [Custom-layout macro proof](docs/custom-layout.md) — transistor-level layout, SPICE and macro integration
 
-Digital block abstraction is supported with `--to abstract`; full custom
-layout and characterization, formal equivalence automation and ECO
-automation remain future milestones.
+Digital block abstraction is supported with `--to abstract`. A separate
+custom-layout reference demonstrates an original inverter, standalone
+DRC/LVS, single-corner timing characterization and parent-block integration.
+Targeted-flat LVS passes; hierarchical LVS and full extracted/multi-corner
+characterization remain open. Formal equivalence and ECO automation remain
+future milestones.

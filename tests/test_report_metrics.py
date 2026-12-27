@@ -32,5 +32,15 @@ class MetricsTests(unittest.TestCase):
             self.assertEqual(value['stages']['final']['metrics']['stdcell_count'], 499)
             self.assertEqual(value['verification'], {'klayout_drc_count':0, 'lvs':'pass','gds_present':True,'setup_timing':'fail','hold_timing':'pass'})
 
+    def test_lvs_mismatch_is_failure_even_if_report_exists(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = Path('sky130hd/gcd/base')
+            logs = root/'logs'/base; logs.mkdir(parents=True)
+            results = root/'results'/base; results.mkdir(parents=True)
+            (logs/'6_lvs.log').write_text("ERROR : Netlists don't match.\n")
+            (results/'6_lvs.lvsdb').touch()
+            self.assertEqual(module.collect(root)['verification']['lvs'], 'fail')
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,5 @@
+* Schematic for educational transistor-level inverter macro.
+.SUBCKT custom_inv A Y VDD VSS
+MN Y A VSS VSS nfet_01v8 W=1.0 L=0.20
+MP Y A VDD VDD pfet_01v8 W=1.0 L=0.20
+.ENDS custom_inv
