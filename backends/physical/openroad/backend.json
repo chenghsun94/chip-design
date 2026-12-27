@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "openroad",
+  "status": "reference",
+  "stages": [
+    "floorplan",
+    "global_place",
+    "detail_place",
+    "cts",
+    "global_route",
+    "detail_route",
+    "abstract"
+  ],
+  "description": "Pinned ORFS OpenROAD implementation; abstraction includes OpenSTA."
+}
