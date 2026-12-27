@@ -1,10 +1,10 @@
 # chip-design
 
-An open source RTL-to-GDS workspace for experimenting with digital chip designs.
+A reusable open-source RTL-to-GDS flow framework for experimenting with digital chip designs. Keep real chip projects in separate repositories and reuse this framework at a pinned revision.
 
 ## Repository layout
 
-- `designs/` — RTL, testbenches, constraints, and per-design configuration.
+- `designs/` — small reference designs and regression fixtures, not production chip projects.
 - `docs/` — setup notes and flow documentation.
 - `flows/` — reusable simulation, formal, and physical-design flow configuration.
 - `scripts/` — helper scripts for the workspace.
@@ -32,3 +32,36 @@ python3 scripts/report_metrics.py runs/gcd-sky130hd/baseline
 Each stage can be run separately and emits inspectable reports, logs and
 checkpoints. The metrics extractor provides structured JSON for future AI
 analysis; ECO and formal equivalence automation are still to be implemented.
+
+
+## General design workflow
+
+```sh
+scripts/chip run --design counter --to all
+scripts/chip run --design counter --to drc
+scripts/chip run --design counter --to lvs
+scripts/chip report --design counter
+```
+
+External design repos can use the same CLI without copying the framework:
+
+```sh
+../chip-design/scripts/chip run --design-config config/orfs.mk --run-dir runs/baseline --to all
+../chip-design/scripts/chip report --run-dir runs/baseline
+```
+
+Use a new run directory or variant for experiments. The runner records the
+resolved design and input fingerprints before running each stage. The original
+`scripts/run_flow.sh` remains compatible.
+
+## Documentation map
+
+- [Environment setup](docs/setup.md) — pinned tools and quickstart
+- [Adding and maintaining designs](docs/designs.md) — external project contract, examples, macros
+- [Flow stages](docs/flow.md) — design stages and checkpoints
+- [Inspecting reports](docs/reports.md) — metrics, timing paths, layout and validation
+- [GCD reference baseline](docs/baseline-gcd.md) — measured results
+
+Digital block abstraction is supported with `--to abstract`; full custom
+layout and characterization, formal equivalence automation and ECO
+automation remain future milestones.
