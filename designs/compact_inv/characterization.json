@@ -1,0 +1,10 @@
+{
+  "cell": "compact_inv",
+  "area_um2": 12.8064,
+  "power_pin": "VPWR",
+  "ground_pin": "VGND",
+  "n_body_pin": "VNB",
+  "p_body_pin": "VPB",
+  "nmos": {"model": "nfet_01v8", "width_um": 0.65, "length_um": 0.15, "diffusion_area_um2": 0.50375, "diffusion_perimeter_um": 2.85},
+  "pmos": {"model": "pfet_01v8_hvt", "width_um": 1.0, "length_um": 0.15, "diffusion_area_um2": 0.775, "diffusion_perimeter_um": 3.55}
+}

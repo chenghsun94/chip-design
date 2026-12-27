@@ -1,0 +1,5 @@
+* Original compact inverter; explicit independent body ports.
+.SUBCKT compact_inv A Y VGND VPWR VNB VPB
+MN Y A VGND VNB nfet_01v8 W=0.65 L=0.15
+MP Y A VPWR VPB pfet_01v8_hvt W=1.0 L=0.15
+.ENDS compact_inv

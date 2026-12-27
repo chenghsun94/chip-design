@@ -98,3 +98,51 @@ later support interactive Magic/KLayout layout, extraction, parameter sweeps,
 multi-corner Liberty characterization and independent verification. Reuse
 the general ORFS runner for the digital top-level integration, rather than
 mixing custom layout generation into the standard RTL synthesis flow.
+
+## Compact inverter reference
+
+The separate [compact inverter](../designs/compact_inv/) demonstrates a
+substantially denser original layout, with a **3.68 × 3.48 µm** boundary
+(12.8064 µm², approximately 90× smaller than the oversized 1,152 µm²
+integration teaching macro). It uses the same device choices and drawn W/L
+as SKY130HD `inv_1`: regular NMOS 0.65/0.15 µm and high-Vt PMOS 1.00/0.15 µm.
+This is **not** a drop-in SKY130HD standard cell: it is taller than the
+2.72 µm row, has locally drawn well/substrate taps and uses separate body
+contacts, and its LEF declares BLOCK rather than CORE.
+
+The physical layout has common poly, local interconnect contacts, horizontal
+Metal1 supply rails and individually labeled A, Y, VGND, VPWR, VNB, VPB
+pins. A small hand-routed hierarchical wrapper ties VNB to VGND and VPB
+to VPWR at the parent level. This preserves separate child bulk nets,
+matching the standard-cell-style six-terminal CDL interface.
+
+With the same toolchain and environment variables as above, plus
+`OPENROAD_EXE` pointing to the pinned OpenROAD:
+
+```sh
+scripts/run_compact_inv.sh
+```
+
+The new runner generates the layout GDS, LEF, wrapper GDS and CDL, and a
+separately characterized Liberty; `verification.json` reports the two
+independent DRC/LVS results, OpenSTA timing-fixture status and signoff
+limitations. Both standalone and the hand-routed hierarchical wrapper
+pass the unmodified pinned LVS deck, with explicit matching child and
+parent circuit pairs; the available FEOL-enabled DRC reports zero
+violations in both. Note that the deck still normalizes global substrate
+VNB to VSS in the top-level comparison; a deliberately broken substrate-strap control still passes that deck.
+The runner therefore separately checks the actual merged Metal1 geometry
+for both parent body straps, including a negative control removing only
+the substrate strap: the geometry check detects the open strap. This is
+a limited independent geometry test, not a general netlist extractor. The original large macro's hierarchical
+LVS result remains as documented above.
+
+At the typical corner, the measured 60 ps input slew/5 fF output load point
+has 44.56 ps falling delay and 78.50 ps rising delay, and an estimated input
+capacitance of 2.179 fF. The model uses the new device sizes and drawn
+source/drain area and perimeter, with the bulks tied to their respective
+supplies for simulation. The generated Liberty and LEF successfully load
+into the pinned OpenROAD, which reports the inverter timing arc on the
+one-cell STA fixture. This is not extracted interconnect RC characterization
+or a full RTL-to-GDS integration of the compact block; power-grid access,
+routing, and hierarchical LVS of such a parent remain to be verified.
