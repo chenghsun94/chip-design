@@ -13,3 +13,22 @@ An open source RTL-to-GDS workspace for experimenting with digital chip designs.
 EDA tools and PDKs are installed outside this repository. See [docs/setup.md](docs/setup.md) to prepare the environment and [docs/flow.md](docs/flow.md) for the proposed RTL-to-GDS stages.
 
 Generated files belong under `build/` or tool-specific run directories and are ignored by Git.
+
+## First reproducible baseline
+
+The upstream ORFS GCD reference on SKY130HD has completed RTL-to-GDS, with zero
+reported DRC violations and matching LVS. Setup timing remains open. See
+[baseline results](docs/baseline-gcd.md) and [pinned environment setup](docs/setup.md#reproduce-the-tested-sky130hd-gcd-baseline).
+
+With the pinned tools installed:
+
+```sh
+scripts/run_flow.sh all
+scripts/run_flow.sh drc
+scripts/run_flow.sh lvs
+python3 scripts/report_metrics.py runs/gcd-sky130hd/baseline
+```
+
+Each stage can be run separately and emits inspectable reports, logs and
+checkpoints. The metrics extractor provides structured JSON for future AI
+analysis; ECO and formal equivalence automation are still to be implemented.

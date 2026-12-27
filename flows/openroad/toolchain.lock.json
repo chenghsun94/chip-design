@@ -1,0 +1,21 @@
+{
+  "orfs_commit": "ab3f839e9229a2276ae3d50084233c7431d7bd2b",
+  "openroad_version": "26Q4-4893-gc5dfe53e3a",
+  "yosys_version": "0.72+120 (792a22c39)",
+  "oss_cad_suite_release": "2026-12-26",
+  "klayout_python_version": "0.30.14",
+  "pdk": "SKY130HD bundled by ORFS at pinned commit",
+  "liberty_corner": "tt_025C_1v80",
+  "num_cores": 4,
+  "schema_version": 1,
+  "python_version": "3.12.16",
+  "os": "Debian 13, x86_64",
+  "oss_cad_suite_archive_sha256": "f5146c87ac03e7c550fd46c953c4fd1f272763e5cfed21df6b4a980ca53acf50",
+  "reference_design_config": "designs/sky130hd/gcd/config.mk",
+  "reference_input_sha256": {
+    "constraint.sdc": "08eee519ceb048ecddcf96872a9212a563b12c50c1c1285e677124da664d1e83",
+    "config.mk": "30144ed21f0b23baafd9019db70dfbcb0a843f92e765192c6ecbe51d2763e29f",
+    "gcd.v": "5009f224876d39e5e77e59ee1528cb0d2a03697251f0971b77cf3e8b0426dd3e",
+    "sky130_fd_sc_hd__tt_025C_1v80.lib": "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9"
+  }
+}
