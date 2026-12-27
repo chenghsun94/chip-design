@@ -1,0 +1,32 @@
+# Generated simulation and implementation outputs
+/build/
+/runs/
+/reports/
+/logs/
+/results/
+
+# Waveforms and debug databases
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.wlf
+*.ghw
+*.fsdb
+*.shm/
+
+# Physical design databases and exports
+*.odb
+*.def
+*.gds
+*.gdsii
+*.oas
+*.spef
+*.sdf
+*.rpt
+
+# Tool and editor caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
