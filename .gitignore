@@ -30,3 +30,22 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
+
+# ORFS working directories, local toolchains, and PDKs
+/objects/
+/tools/
+/toolchains/
+/pdk/
+/pdks/
+/.venv/
+/.env
+/.env.*
+!/.env.example
+
+# Generated verification databases and intermediate outputs
+*.lyrdb
+*.lvsdb
+*.rdb
+*.rtlil
+*.log
+*.vvp
