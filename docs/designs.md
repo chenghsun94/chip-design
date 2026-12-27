@@ -30,6 +30,77 @@ submodule pinned to a specific commit. Do not copy and independently maintain
 the scripts in every project. Add `/runs/` to the design repository's own
 `.gitignore`; only commit macro collateral when its licensing allows it.
 
+
+## Reusing the flow across multiple projects
+
+Treat this repository as shared EDA infrastructure, not a production-design
+repository. For example, a workspace can contain independent Git repositories:
+
+```text
+workspace/
+├── chip-design/     # shared flow development and regression designs
+├── riscv-core/      # RTL design project
+├── dsp-engine/      # RTL design project
+└── custom-sram/     # custom schematic/layout project
+```
+
+| Shared flow (`chip-design`) | Individual design repository |
+| --- | --- |
+| Toolchain locks, common CLI and reusable scripts | RTL, testbenches and design specifications |
+| Synthesis, STA, P&R and physical verification integration | Clocks, SDC, floorplan and PDK/platform selection |
+| Report formats and run/verification infrastructure | Project-specific macro views, constraints and experiments |
+| Small regression fixtures | Production design sources, reviewed outputs and decisions |
+| Future generic simulation, waveform, formal and ECO utilities | Generated runs ignored by Git; intentionally released artifacts managed separately |
+
+For independent version pinning, use a Git submodule in each design repository.
+From the root of an existing design Git repository:
+
+```sh
+git submodule add https://github.com/chenghsun94/chip-design.git flow/chip-design
+# Example reviewed framework revision (v0.3 work merged).
+git -C flow/chip-design checkout --detach efdbd62ed80ac9a30ea76a73bbba3a5d60802e09
+git add .gitmodules flow/chip-design
+git commit -m "Pin shared chip-design flow"
+```
+
+On a fresh clone of the design repository:
+
+```sh
+git submodule update --init --recursive
+```
+
+Keep the tools and licensed PDK files outside these repositories; follow the
+pinned framework's [setup guide](setup.md). Create `config/orfs.mk` in the
+design repository as described below, then run from that repository's root:
+
+```sh
+flow/chip-design/scripts/chip run --design-config config/orfs.mk --run-dir runs/baseline --to all
+flow/chip-design/scripts/chip run --design-config config/orfs.mk --run-dir runs/baseline --to drc
+flow/chip-design/scripts/chip run --design-config config/orfs.mk --run-dir runs/baseline --to lvs
+flow/chip-design/scripts/chip report --run-dir runs/baseline
+```
+
+A sibling checkout (`../chip-design`) works too, as shown later, but record
+its exact Git revision in each project and check that revision out before
+running it. A submodule pins the revision automatically; different projects
+can intentionally use different versions.
+
+### Upgrading the shared flow
+
+1. Select a reviewed framework commit. Do not follow `main` automatically
+   for a project that needs reproducible results.
+2. Check out the new commit in the project's flow submodule, then run the
+   project's regressions and compare new timing, area and verification
+   results against a saved baseline. Use a **new** run directory.
+3. Commit the updated submodule pointer only when the new flow is accepted.
+   If it regresses, keep or restore the previous pointer.
+
+Fix generic flow bugs in `chip-design`; fix the project's RTL, constraints
+and macro layout in its own repository. This separates framework releases
+from design releases and lets improvements benefit future projects without
+silently changing earlier results.
+
+
 ## First design
 
 For a small in-repo regression design, create
