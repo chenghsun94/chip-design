@@ -120,7 +120,8 @@ Consider the electrical boundary, power pins, naming, timing corners, and
 the allowed use of each library view. Refer to the
 [ORFS variables documentation](https://openroad-flow-scripts.readthedocs.io/en/latest/user/FlowVariables.html).
 
-Manual/transistor-level layout, schematic simulation, extraction,
-characterization and full custom macro integration have not yet been
-validated in this framework. These are a separate milestone from the
-digital block abstraction feature.
+See [custom-layout.md](custom-layout.md) for a distinct, tested reference:
+an original transistor-level inverter with standalone DRC/LVS, single-corner
+ngspice timing characterization and parent RTL integration. Hierarchical LVS
+is not closed (targeted-flat LVS matches); extracted multi-corner and power
+characterization remain future work.

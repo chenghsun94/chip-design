@@ -1,0 +1,4 @@
+* Test wrapper: source and body connect in parent metal, not inside child.
+.SUBCKT compact_inv_wrap A Y VSS VDD
+Xinv A Y VSS VDD VSS VDD compact_inv
+.ENDS compact_inv_wrap

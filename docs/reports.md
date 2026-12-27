@@ -46,6 +46,7 @@ the detailed reports.
 - Router DRC and independent layout DRC: different checks; require both
   as applicable. LVS verifies layout-to-schematic connectivity, not
   RTL functional equivalence. The summary does not infer formal equivalence.
+  A recorded LVS mismatch is a failure even when the tool exits zero.
 - Missing metrics or missing stages are unknown, not zero and not a pass.
   `available` means a stage metrics file exists; check flow errors, exit
   status and full logs before treating a run as successful.
@@ -64,4 +65,4 @@ The validations are typical-corner reference tests, not foundry signoff.
 For future ECO comparisons, retain the original immutable run and create
 separate trials with the same constraints and tool versions. Evaluate
 functional equivalence, PPA, timing, and verification before accepting a
-change. ECO automation and custom-macro characterization are still planned.
+change. ECO automation remains planned. See [custom-layout.md](custom-layout.md) for the single-corner custom macro proof and its verification limits.

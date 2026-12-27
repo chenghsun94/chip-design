@@ -54,7 +54,13 @@ def collect(run_dir: Path, platform: str = 'sky130hd', design: str = 'gcd', vari
     drc_count = int(drc_count_file.read_text().strip()) if drc_count_file.is_file() else None
     lvs_log = logs / '6_lvs.log'
     lvs_text = lvs_log.read_text() if lvs_log.is_file() else ''
-    lvs = 'pass' if (results / '6_lvs.lvsdb').is_file() and 'Congratulations! Netlists match.' in lvs_text else 'unknown'
+    # Some KLayout/ORFS LVS drivers return exit status zero even on mismatch.
+    if "Netlists don't match" in lvs_text:
+        lvs = 'fail'
+    elif (results / '6_lvs.lvsdb').is_file() and 'Congratulations! Netlists match.' in lvs_text:
+        lvs = 'pass'
+    else:
+        lvs = 'unknown'
     final = stages['final']['metrics']
     timing = {name: ('unknown' if final.get(key) is None else 'pass' if final[key] >= 0 else 'fail')
               for name, key in [('setup_timing', 'setup_worst_slack_ns'), ('hold_timing', 'hold_worst_slack_ns')]}
