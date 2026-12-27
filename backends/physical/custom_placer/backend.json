@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "custom_placer",
+  "status": "planned",
+  "stages": [
+    "global_place"
+  ],
+  "description": "Reserved for an experimental global-placement engine adapter."
+}

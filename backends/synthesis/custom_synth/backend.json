@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "custom_synth",
+  "status": "planned",
+  "stages": [
+    "synth"
+  ],
+  "description": "Reserved for an experimental synthesis engine adapter."
+}

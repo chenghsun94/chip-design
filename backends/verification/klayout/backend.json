@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "klayout",
+  "status": "reference",
+  "stages": [
+    "streamout",
+    "drc",
+    "lvs"
+  ],
+  "description": "ORFS KLayout streamout and available DRC/LVS checks."
+}

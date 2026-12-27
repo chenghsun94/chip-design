@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "id": "openrcx",
+  "status": "reference",
+  "stages": [
+    "extract"
+  ],
+  "description": "ORFS/OpenRCX extraction when supported and enabled by platform."
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "stages": {
+    "synth": "yosys",
+    "floorplan": "openroad",
+    "global_place": "openroad",
+    "detail_place": "openroad",
+    "cts": "openroad",
+    "global_route": "openroad",
+    "detail_route": "openroad",
+    "abstract": "openroad",
+    "extract": "openrcx",
+    "sta": "opensta",
+    "streamout": "klayout",
+    "drc": "klayout",
+    "lvs": "klayout"
+  }
+}

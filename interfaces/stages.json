@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "description": "Logical stage I/O roles; ORFS checkpoint values are descriptive, not executable file templates. Artifact roles may be conditional by platform or stage; adapters must report missing data, not treat it as passing.",
+  "stages": [
+    {
+      "id": "synth",
+      "description": "RTL elaboration, optimization and technology mapping",
+      "inputs": [
+        "rtl",
+        "liberty",
+        "sdc",
+        "macro_interfaces"
+      ],
+      "outputs": [
+        "mapped_verilog",
+        "sdc",
+        "synthesis_report"
+      ],
+      "reference_checkpoint": "1_2_yosys.v; 1_synth.odb + .sdc"
+    },
+    {
+      "id": "floorplan",
+      "description": "Die/core geometry, rows, macro placement, taps and PDN",
+      "inputs": [
+        "mapped_verilog",
+        "sdc",
+        "tech_lef",
+        "cell_lef",
+        "macro_lef",
+        "floorplan_constraints"
+      ],
+      "outputs": [
+        "floorplan_db",
+        "sdc",
+        "floorplan_report"
+      ],
+      "reference_checkpoint": "2_floorplan.odb + .sdc"
+    },
+    {
+      "id": "global_place",
+      "description": "Global standard-cell placement and congestion optimization",
+      "inputs": [
+        "floorplan_db",
+        "sdc",
+        "liberty",
+        "placement_constraints"
+      ],
+      "outputs": [
+        "global_placement_db",
+        "sdc",
+        "placement_report"
+      ],
+      "reference_checkpoint": "3_2_place_iop -> 3_3_place_gp.odb + .sdc"
+    },
+    {
+      "id": "detail_place",
+      "description": "Resizing, buffering and legal placement",
+      "inputs": [
+        "global_placement_db",
+        "sdc",
+        "liberty",
+        "placement_constraints"
+      ],
+      "outputs": [
+        "legal_placement_db",
+        "mapped_verilog",
+        "sdc",
+        "placement_report"
+      ],
+      "reference_checkpoint": "3_4_place_resized -> 3_5_place_dp; 3_place.odb + .sdc"
+    },
+    {
+      "id": "cts",
+      "description": "Clock tree synthesis and legal placement",
+      "inputs": [
+        "legal_placement_db",
+        "sdc",
+        "liberty",
+        "clock_constraints"
+      ],
+      "outputs": [
+        "clocked_db",
+        "mapped_verilog",
+        "sdc",
+        "cts_report"
+      ],
+      "reference_checkpoint": "4_cts.odb + .sdc"
+    },
+    {
+      "id": "global_route",
+      "description": "Global routing and required topology repairs",
+      "inputs": [
+        "clocked_db",
+        "sdc",
+        "tech_lef",
+        "routing_constraints"
+      ],
+      "outputs": [
+        "global_route_db",
+        "routing_guides",
+        "sdc",
+        "routing_report"
+      ],
+      "reference_checkpoint": "5_1_grt.odb + .sdc"
+    },
+    {
+      "id": "detail_route",
+      "description": "Detailed route and downstream filler insertion",
+      "inputs": [
+        "global_route_db",
+        "routing_guides",
+        "sdc",
+        "tech_lef",
+        "routing_constraints"
+      ],
+      "outputs": [
+        "routed_db",
+        "mapped_verilog",
+        "sdc",
+        "routing_report"
+      ],
+      "reference_checkpoint": "5_2_route; 5_route.odb + .sdc"
+    },
+    {
+      "id": "extract",
+      "description": "Post-route interconnect RC extraction",
+      "inputs": [
+        "routed_db",
+        "rc_rules"
+      ],
+      "outputs": [
+        "spef",
+        "extraction_report"
+      ],
+      "reference_checkpoint": "6_final.spef when RCX enabled"
+    },
+    {
+      "id": "sta",
+      "description": "Timing analysis of implemented paths",
+      "inputs": [
+        "mapped_verilog",
+        "sdc",
+        "liberty",
+        "spef"
+      ],
+      "outputs": [
+        "timing_report",
+        "timing_metrics"
+      ],
+      "reference_checkpoint": "6_report reports and metrics"
+    },
+    {
+      "id": "streamout",
+      "description": "Final layout streamout from implemented design",
+      "inputs": [
+        "routed_db",
+        "cell_gds",
+        "macro_gds",
+        "layer_map"
+      ],
+      "outputs": [
+        "gds",
+        "final_def",
+        "final_verilog"
+      ],
+      "reference_checkpoint": "6_final.gds, .def, .v"
+    },
+    {
+      "id": "drc",
+      "description": "Independent physical-rule check",
+      "inputs": [
+        "gds",
+        "drc_deck"
+      ],
+      "outputs": [
+        "drc_report",
+        "drc_verdict"
+      ],
+      "reference_checkpoint": "KLayout DRC result"
+    },
+    {
+      "id": "lvs",
+      "description": "Independent layout-versus-schematic check",
+      "inputs": [
+        "gds",
+        "schematic_cdl",
+        "lvs_deck"
+      ],
+      "outputs": [
+        "lvs_report",
+        "lvs_verdict"
+      ],
+      "reference_checkpoint": "KLayout LVS result"
+    },
+    {
+      "id": "abstract",
+      "description": "Optional reusable digital-block abstract",
+      "inputs": [
+        "routed_db",
+        "sdc",
+        "liberty",
+        "spef"
+      ],
+      "outputs": [
+        "abstract_lef",
+        "block_liberty"
+      ],
+      "reference_checkpoint": "generate_abstract: block LEF + corner Liberty"
+    }
+  ]
+}

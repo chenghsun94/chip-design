@@ -7,6 +7,9 @@ A reusable open-source RTL-to-GDS flow framework for experimenting with digital 
 - `designs/` — small reference designs and regression fixtures, not production chip projects.
 - `docs/` — setup notes and flow documentation.
 - `flows/` — reusable simulation, formal, and physical-design flow configuration.
+- `interfaces/` — logical stage input/output contracts.
+- `backends/` — reference and experimental backend descriptors.
+- `research/` — independent algorithm prototypes.
 - `scripts/` — helper scripts for the workspace.
 - `tests/` — lightweight checks and regression entry points.
 
@@ -54,10 +57,27 @@ Use a new run directory or variant for experiments. The runner records the
 resolved design and input fingerprints before running each stage. The original
 `scripts/run_flow.sh` remains compatible.
 
+## Modular backend development
+
+Inspect the current stage interfaces and reference backend assignment:
+
+```sh
+scripts/chip backend list
+scripts/chip backend plan
+scripts/chip backend show yosys
+```
+
+These commands describe plans; they do not execute them. The existing
+ORFS runner remains the default. A separately mapped synthesis netlist
+can already be imported with `chip run --synth-netlist PATH` in a new run.
+See [development guide](docs/development.md) for branch/release policy,
+algorithm adapters, research issues and verification requirements.
+
 ## Documentation map
 
 - [Environment setup](docs/setup.md) — pinned tools and quickstart
 - [Adding and maintaining designs](docs/designs.md) — external project contract, examples, macros
+- [Development guide](docs/development.md) — backend adapters, stable releases, research branches and issues
 - [Flow stages](docs/flow.md) — design stages and checkpoints
 - [Inspecting reports](docs/reports.md) — metrics, timing paths, layout and validation
 - [GCD reference baseline](docs/baseline-gcd.md) — measured results

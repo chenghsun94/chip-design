@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 from report_metrics import collect, resolve_identity
+import backend_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "flows/openroad/toolchain.lock.json"
@@ -21,7 +22,7 @@ IDENTITY = ("PLATFORM", "DESIGN_NAME", "DESIGN_NICKNAME", "FLOW_VARIANT")
 FILES = ("VERILOG_FILES", "SDC_FILE", "LIB_FILES", "TECH_LEF", "SC_LEF",
          "ADDITIONAL_LEFS", "ADDITIONAL_LIBS", "GDS_FILES", "ADDITIONAL_GDS",
          "ADDITIONAL_GDSOAS", "ADDITIONAL_CDLS", "CDL_FILE",
-         "MACRO_PLACEMENT_TCL", "MACRO_PLACEMENT", "SYNTH_SCRIPT",
+         "MACRO_PLACEMENT_TCL", "MACRO_PLACEMENT", "SYNTH_SCRIPT", "SYNTH_NETLIST_FILES",
          "FLOORPLAN_DEF", "PDN_TCL", "TAPCELL_TCL", "MAKEFILE_LIST")
 SETTINGS = ("VERILOG_DEFINES", "SYNTH_ARGS", "CORE_UTILIZATION", "DIE_AREA",
             "CORE_AREA", "PLACE_DENSITY", "OPENROAD_HIERARCHICAL", "BLOCKS", "ABSTRACT_SOURCE")
@@ -87,10 +88,13 @@ def config_path(args, orfs, lock):
     return path
 
 
-def make_args(orfs, config, run_dir, variant, cores):
-    return ["make", "--no-print-directory", "-C", str(orfs / "flow"),
+def make_args(orfs, config, run_dir, variant, cores, synth_netlists=()):
+    result = ["make", "--no-print-directory", "-C", str(orfs / "flow"),
             f"DESIGN_CONFIG={config}", f"WORK_HOME={run_dir}",
             f"FLOW_VARIANT={variant}", f"NUM_CORES={cores}"]
+    if synth_netlists:
+        result.append("SYNTH_NETLIST_FILES=" + " ".join(map(str, synth_netlists)))
+    return result
 
 
 def inspect(args, env):
@@ -139,12 +143,16 @@ def inputs(config, values, orfs, run_dir, extras):
     add(config)
     for name in FILES + DIRS:
         for item in values.get(name, "").split():
+            if name == "SYNTH_NETLIST_FILES":
+                netlist = (flow / item).resolve()
+                if not netlist.is_file() or netlist.is_relative_to(run_dir):
+                    raise ValueError("External mapped netlist must exist outside the new run directory: " + str(netlist))
             # Verilog source, constraints, libraries and the explicitly
             # resolved makefiles must exist. Optional generated Tcl/DEF paths
             # may be absent until a stage creates them.
             add(flow / item, name in ("VERILOG_FILES", "SDC_FILE", "MAKEFILE_LIST",
                                       "LIB_FILES", "TECH_LEF", "SC_LEF",
-                                      "ADDITIONAL_LEFS", "ADDITIONAL_LIBS", "VERILOG_INCLUDE_DIRS"))
+                                      "ADDITIONAL_LEFS", "ADDITIONAL_LIBS", "VERILOG_INCLUDE_DIRS", "SYNTH_NETLIST_FILES"))
     for item in extras:
         add(Path(item).expanduser())
     return {path_label(p, orfs): sha256(p) for p in sorted(found)}
@@ -163,7 +171,9 @@ def manifest_for(config, values, versions, orfs, run_dir, cores, extras, design_
             "config": path_label(config, orfs),
         },
         "num_cores": cores,
-        "settings": {k: values.get(k, "") for k in SETTINGS},
+        "settings": {**{k: values.get(k, "") for k in SETTINGS},
+                     **({"SYNTH_NETLIST_FILES": values["SYNTH_NETLIST_FILES"]}
+                        if values.get("SYNTH_NETLIST_FILES") else {})},
         "input_sha256": inputs(config, values, orfs, run_dir, extras),
     }
 
@@ -210,9 +220,13 @@ def run(args):
     reference = config == orfs / "flow" / lock["reference_design_config"]
     if reference:
         verify_reference(lock, orfs)
+    synth_netlists = [Path(p).expanduser().resolve() for p in args.synth_netlist]
+    for path in synth_netlists:
+        if not path.is_file() or re.search(r"[\s#$]", str(path)):
+            raise ValueError(f"Mapped netlist must exist and have a path without whitespace, # or $: {path}")
     # Probe in a temporary work directory to determine default run paths.
     with tempfile.TemporaryDirectory(prefix="chip-inspect-") as temp:
-        values = inspect(make_args(orfs, config, Path(temp), variant, cores), env)
+        values = inspect(make_args(orfs, config, Path(temp), variant, cores, synth_netlists), env)
     design_id = args.design or values["DESIGN_NICKNAME"]
     if args.run_dir or os.getenv("RUN_DIR"):
         run_dir = Path(args.run_dir or os.environ["RUN_DIR"]).expanduser().resolve()
@@ -220,7 +234,7 @@ def run(args):
         label = "baseline" if variant == "base" else variant
         run_dir = (ROOT / "runs" / f'{values["DESIGN_NICKNAME"]}-{values["PLATFORM"]}' / label).resolve()
     run_dir.mkdir(parents=True, exist_ok=True)
-    make = make_args(orfs, config, run_dir, variant, cores)
+    make = make_args(orfs, config, run_dir, variant, cores, synth_netlists)
     with (run_dir / ".chip-run.lock").open("w") as guard:
         try:
             fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -272,14 +286,16 @@ def main():
     runner.add_argument("--variant", default="base")
     runner.add_argument("--num-cores", type=int)
     runner.add_argument("--input", action="append", default=[], help="Extra input file/directory to fingerprint (repeatable)")
+    runner.add_argument("--synth-netlist", action="append", default=[], help="Import mapped Verilog via ORFS SYNTH_NETLIST_FILES (repeat on every stage of this run)")
     reporter = commands.add_parser("report", help="Emit structured QoR JSON from an existing run")
     reporter.add_argument("--run-dir")
     reporter.add_argument("--design", help="Find a unique saved run by design ID/nickname")
     reporter.add_argument("--platform", help="Explicit platform for legacy runs")
     reporter.add_argument("--variant", help="Explicit variant for legacy runs")
+    backend_registry.add_parser(commands)
     args = parser.parse_args()
     try:
-        (run if args.command == "run" else report)(args)
+        {"run": run, "report": report, "backend": backend_registry.dispatch}[args.command](args)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"chip: {error}\n")
 
