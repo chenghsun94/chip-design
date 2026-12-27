@@ -85,7 +85,9 @@ outside this repository, in a writable directory of your choice.
 
    The runner checks tool versions, ORFS commit and reference-design input
    hashes before invoking the flow. Stage targets (`synth`, `floorplan`,
-   `place`, `cts`, `route`, `finish`) are also supported. Set `RUN_DIR` to a
-   separate directory for experiments; existing runs can resume.
+   `place`, `cts`, `route`, `finish`, `abstract`) are also supported.
+   For a different design, use `scripts/chip run --design-config /path/to/config.mk`.
+   See [designs.md](designs.md) for new or external designs, run directories,
+   variants and input validation.
 
 See [baseline-gcd.md](baseline-gcd.md) for the measured reference results.

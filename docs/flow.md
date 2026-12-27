@@ -27,3 +27,19 @@ Keep source inputs and concise configuration in Git. Put generated databases, lo
 ## Reproducibility notes
 
 For each run, record the tool/ORFS revision, PDK and standard-cell library version, top module, source list, constraints, and relevant configuration. Review timing, DRC, and LVS results rather than treating successful GDS generation as signoff.
+
+
+## General entry points
+
+`scripts/chip run` accepts a local regression design name or any trusted
+ORFS design configuration, a stage, variant, and independent run directory.
+Use [designs.md](designs.md) for the external-project contract. The old
+`scripts/run_flow.sh` interface delegates to the same CLI.
+
+The `abstract` target creates an abstract LEF and extracted timing model
+for an implemented digital block via ORFS's `generate_abstract` target.
+This permits future hierarchical macro flows; custom-layout creation
+and transistor-level characterization are separate tasks.
+
+See [reports.md](reports.md) for inspectable outputs at each stage and
+how to read structured QoR without treating missing checks as passing.

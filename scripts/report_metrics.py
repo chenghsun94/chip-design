@@ -62,19 +62,53 @@ def collect(run_dir: Path, platform: str = 'sky130hd', design: str = 'gcd', vari
             'stages': stages, 'verification': {'klayout_drc_count': drc_count, 'lvs': lvs,
              'gds_present': (results / '6_final.gds').is_file(), **timing}}
 
+def validate_identity(identity):
+    for value in identity:
+        if not isinstance(value, str) or not value or Path(value).name != value or value in ('.', '..'):
+            raise ValueError('platform, design, and variant must be simple directory names')
+    return tuple(identity)
+
+
+def resolve_identity(run_dir: Path, platform=None, design=None, variant=None):
+    """Use v2 run metadata, or discover a unique old ORFS log directory."""
+    manifest = run_dir / 'run-manifest.json'
+    if manifest.is_file():
+        info = json.loads(manifest.read_text()).get('design', {})
+        if isinstance(info, dict) and all(info.get(k) for k in ('platform', 'nickname', 'variant')):
+            expected = (info['platform'], info['nickname'], info['variant'])
+            supplied = (platform, design, variant)
+            if any(a is not None and a != b for a, b in zip(supplied, expected)):
+                raise ValueError('Explicit report identity differs from the run manifest.')
+            return validate_identity(expected)
+    candidates = [tuple(path.relative_to(run_dir / 'logs').parts)
+                  for path in (run_dir / 'logs').glob('*/*/*') if path.is_dir()]
+    supplied = (platform, design, variant)
+    matches = [c for c in candidates if all(a is None or a == b for a, b in zip(supplied, c))]
+    if len(matches) == 1:
+        return validate_identity(matches[0])
+    if len(matches) > 1:
+        raise ValueError('Multiple designs/variants found; specify --platform, --design and --variant.')
+    if candidates:
+        raise ValueError('No log directory matches the supplied identity.')
+    if all(supplied):
+        return validate_identity(supplied)
+    raise ValueError('No run metadata or log directory; supply --platform, --design and --variant.')
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('run_dir', type=Path, help='ORFS WORK_HOME directory')
-    parser.add_argument('--platform', default='sky130hd')
-    parser.add_argument('--design', default='gcd')
-    parser.add_argument('--variant', default='base')
+    parser.add_argument('--platform')
+    parser.add_argument('--design')
+    parser.add_argument('--variant')
     args = parser.parse_args()
     if not args.run_dir.is_dir():
         parser.error(f'not a run directory: {args.run_dir}')
-    for value in (args.platform, args.design, args.variant):
-        if not value or Path(value).name != value or value in ('.', '..'):
-            parser.error('platform, design, and variant must be simple directory names')
-    print(json.dumps(collect(args.run_dir, args.platform, args.design, args.variant), indent=2, allow_nan=False))
+    try:
+        identity = resolve_identity(args.run_dir, args.platform, args.design, args.variant)
+        print(json.dumps(collect(args.run_dir, *identity), indent=2, allow_nan=False))
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
 
 if __name__ == '__main__':
     main()
